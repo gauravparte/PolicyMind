@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>PolicyMind | Login</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="stylesheet" href="../static/style.css">
+</head>
+
+<body>
+  <div class="header">
+    <h1>PolicyMind</h1>
+  </div>
+ <main class="auth-wrapper">
+  <div class="helper-box auth-box">
+    <h2 class= "login">Login</h2>
+    <p class="tagline_signup">Welcome back! Let's get you into the assistant.</p>
+    <form id="loginForm" onsubmit="return handleLogin(event)">
+      <label for="email">Email</label>
+      <input type="email" id="email" required>
+
+      <label for="password">Password</label>
+      <input type="password" id="password" required>
+
+      <button type="submit" class="submit-btn">Login</button>
+      <p style="text-align:center; margin-top: 15px;">Don't have an account? <a href="{{ url_for('signup') }}">Sign up here</a></p>
+    </form>
+  </div>
+</main>
+  
+  <script>
+    function handleLogin(event) {
+      event.preventDefault();
+      // Dynamically validate the information from postgres
+      window.location.href = "{{ url_for('index') }}"; 
+    }
+  </script>
+</body>
+</html>

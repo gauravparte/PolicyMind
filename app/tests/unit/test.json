@@ -1,0 +1,13 @@
+
+
+[
+    {
+      "input": "Block TCP traffic from 192.168.1.10 to 10.0.0.5 on port 3389",
+      "expected_rego": "block_192_168_1_10_10_0_0_5_3389_tcp if {\n    input.source_ip == \"192.168.1.10\"\n    input.destination_ip == \"10.0.0.5\"\n    input.protocol == \"tcp\"\n    input.port == 3389\n} \n some_block_rule_applies if block_192_168_1_10_10_0_0_5_3389_tcp"
+    },
+    {
+      "input": "Block TCP from 10.1.1.1 to 172.16.0.3 on port 22",
+      "expected_rego": "block_10_1_1_1_172_16_0_3_22_tcp if {\n    input.source_ip == \"10.1.1.1\"\n    input.destination_ip == \"172.16.0.3\"\n    input.protocol == \"tcp\"\n    input.port == 22\n} \n some_block_rule_applies if block_10_1_1_1_172_16_0_3_22_tcp"
+    }
+  ]
+  

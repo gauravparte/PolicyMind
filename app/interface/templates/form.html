@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PolicyMind</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="header">
+    <h1>PolicyMind</h1>
+    <p class="tagline">Tell me what you need in plain English, and I'll handle the technical details for you.</p>
+  </div>
+
+  <div class="user-menu">
+    <img src="{{ url_for('static', filename='usericon.png') }}" alt="User Icon" class="user-icon" onclick="toggleUserDropdown()" />
+    <div id="userDropdown" class="dropdown-content" style="display: none;">
+      <p>Logged in as <strong>Username</strong></p>
+    </div>
+  </div>
+
+  <div class="helper-box">
+    <form method="post" onsubmit="return validateForm()">
+      <p class="instruction">What would you like to do with your network today?</p>
+      <p class="reassurance">Don't worry about technical terms – just describe what you need in everyday language.</p>
+
+      <label for="query" class="sr-only">Network configuration request</label>
+      <textarea
+        name="query"
+        id="query"
+        placeholder="Enter your query"
+      >{{ query or '' }}</textarea>
+
+      <div class="examples" id="examplesBox" {% if parsed_intent %}style="display:none"{% endif %}>
+        <h3>Not sure how to start? Try one of these:</h3>
+        <div class="example">Allow SSH access from 10.0.0.10 to 10.0.0.30</div>
+        <div class="example">Block RDP traffic from 192.168.1.10 to 10.0.0.5</div>
+      </div>
+
+      <button type="submit" class="submit-btn">Create My Network Settings</button>
+    </form>
+  </div>
+
+  {% if parsed_intent %}
+  <div class="result-card">
+    <h2 class="result-header">
+      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+        <polyline points="22 4 12 14.01 9 11.01" />
+      </svg>
+      Your Network Configuration Is Ready!
+    </h2>
+    <p>Here's what I've prepared based on your request:</p>
+    <pre>{{ parsed_intent | tojson(indent=2) }}</pre>
+  </div>
+  {% endif %}
+
+  {% if error_message %}
+  <div id="errorModal" class="modal">
+    <div class="modal-content">
+      <span class="close-button" onclick="closeModal()">&times;</span>
+      <h3 class="error-header">Let's Try That Again</h3>
+      <p>{{ error_message }}</p>
+      <p class="error-advice">
+        Try being more specific about what you want to accomplish. For example: <br>
+        <em>"Block RDP traffic from 192.168.1.10 to 10.0.0.5"</em>
+      </p>
+    </div>
+  </div>
+  {% endif %}
+
+  <div id="validationModal" class="modal">
+    <div class="modal-content">
+      <span class="close-button" onclick="closeValidationModal()">&times;</span>
+      <h3 class="error-header">Missing Input</h3>
+      <p>Please enter your query before submitting.</p>
+      <p class="error-advice">
+        Try something like: <br>
+        <em>"Allow SSH access from 10.0.0.10 to 10.0.0.30"</em>
+      </p>
+    </div>
+  </div>
+
+  
+  <script src="{{ url_for('static', filename='js/error.js') }}"></script>
+
+  {% if error_message %}
+  <script>
+    window.onload = function () {
+      const modal = document.getElementById('errorModal');
+      if (modal) modal.style.display = 'block';
+    };
+  </script>
+  {% endif %}
+</body>
+</html>
+

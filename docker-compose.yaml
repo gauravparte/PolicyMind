@@ -1,0 +1,42 @@
+services:
+  app:
+    build:
+      context: ./app
+      dockerfile: Dockerfile.app
+    container_name: ibn_app
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./app/policies:/policies
+      - ./app/interface/static:/app/static
+      - ./app/interface/templates:/app/templates
+    depends_on:
+      - opa
+
+  opa:
+    image: openpolicyagent/opa:latest
+    container_name: opa_server
+    ports:
+      - "8181:8181"
+    command:
+      - "run"
+      - "--server"
+      - "--addr=0.0.0.0:8181"
+      - "/policies"
+    volumes:
+      - ./app/policies:/policies
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8181/health?plugins=true | grep -q healthy || exit 1"]
+      interval: 5s
+      timeout: 2s
+      retries: 5
+      start_period: 5s
+
+  simulator:
+    build:
+      context: ./app/
+      dockerfile: simulator/Dockerfile.simulator
+    container_name: ibn_simulator
+    depends_on:
+      - opa
+      - app
